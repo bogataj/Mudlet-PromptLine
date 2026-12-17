@@ -1,0 +1,9 @@
+{
+  "name": "PromptLine",
+  "version": "0.1.3",
+  "created": "2026-12-17 00:00:00",
+  "author": "bogataj",
+  "title": "Show a custom prompt beside Mudlet's command line",
+  "description": "Alpha for a [Mudlet test build](https://www.mudlet.org/download/) with native command line placement. Mirror a simple game prompt or try **promptline text Ready >**. Scripts and optional UIs can supply full and compact prompts with coloured sections. Keeps all scrollback. Type **promptline on** to start, **promptline help** for examples and **promptline off** to restore the footer. [Guide and support](https://github.com/bogataj/Mudlet-PromptLine).",
+  "sources": ["core", "text", "settings", "placement", "api", "lifecycle"]
+}

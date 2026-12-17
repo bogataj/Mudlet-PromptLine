@@ -1,0 +1,29 @@
+name: Check PromptLine
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13.5'
+      - run: sudo apt-get update && sudo apt-get install -y liblua5.1-0 lua-check
+      - run: python tools/verify.py
+      - name: Lint the complete runtime in load order
+        run: |
+          python -c "import zipfile,xml.etree.ElementTree as ET; print(ET.fromstring(zipfile.ZipFile('dist/PromptLine.mpackage').read('PromptLine.xml')).findtext('.//script'))" | luacheck - --std lua51 --no-max-line-length --ignore 11 12 21 23 43
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PromptLine-alpha
+          if-no-files-found: error
+          path: |
+            dist/PromptLine.mpackage
+            dist/PromptLine.sha256

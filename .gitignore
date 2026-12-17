@@ -1,0 +1,45 @@
+# Disposable clients, test profiles and local builds
+.lab/
+dist/
+build/
+profiles/
+portable.txt
+PromptLine.settings.json*
+*.mpackage
+*.sha256
+*.bundle
+*.zip
+*.exe
+*.dll
+*.log
+*.dmp
+*.dump
+.git-backup*/
+
+# Local configuration and credentials
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.pfx
+*.p12
+.ssh/
+.claude/
+.codex/
+.agents/
+.aws/
+
+# Python, editors and operating system files
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+*.swp
+*.bak
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
