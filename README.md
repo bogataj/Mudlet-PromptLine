@@ -1,16 +1,20 @@
 # PromptLine for Mudlet
 
-**[0.1.3 alpha](https://github.com/bogataj/Mudlet-PromptLine/releases/tag/v0.1.3) · Requires a Mudlet build with native command line placement. Windows stable 5.1.2 lacks this API.**
+**PromptLine is an unofficial Lua package for [Mudlet](https://www.mudlet.org/), the open-source MUD client.** It shows a read-only prompt beside the command you’re typing in Mudlet’s own editor.
 
-See your prompt to the left of the command you’re editing. A party member can drop from 85% to 18% while you type `look`. The numbers change and your command stays in Mudlet’s own editor. PromptLine never sends a command and leaves every line of game output in scrollback.
+This repository exists solely to develop, document and distribute PromptLine. [bogataj](https://github.com/bogataj) maintains the package independently of the [Mudlet project](https://github.com/Mudlet/Mudlet).
 
-[Watch the short demo](docs/demo.gif) · [Try the party example](examples/party.lua) · [Lua guide](docs/API.md) · [Test results](docs/VERIFICATION.md)
+**[Download PromptLine 0.1.3 alpha](https://github.com/bogataj/Mudlet-PromptLine/releases/tag/v0.1.3)** · [Installation](#first-minute) · [Official Mudlet resources](#official-mudlet-resources)
+
+Use a [Mudlet Public Test Build](https://www.mudlet.org/download/) with native command line placement. Windows stable 5.1.2 lacks this API.
 
 | Before | While typing |
 | --- | --- |
 | ![The normal Mudlet input and footer in a test profile](docs/before.png) | ![Party member two has 18 percent health. The editable command still reads lo.](docs/party.png) |
 
-In the recording, a character question and health prompt stay visible. A small `>` becomes a four-person party display. The player finishes `lo` with `ok`, submits `look` and gets the normal footer back after removal. All values are fictional.
+In the [short demo](docs/demo.gif), a party member’s health drops from 85% to 18% while the player types `look`. The numbers change and the draft stays intact. The player finishes the command and gets the normal footer back after removal. All values are fictional. PromptLine never sends a command and leaves every line of game output in scrollback.
+
+[Try the party example](examples/party.lua) · [Lua guide](docs/API.md) · [Test results](docs/VERIFICATION.md)
 
 ## First minute
 
@@ -78,5 +82,14 @@ In a disposable profile, enable PromptLine. Run [party.lua](examples/party.lua) 
 Enablement, style, literal text and match rule are saved in `PromptLine.settings.json` under the profile directory. While docked, PromptLine also remembers the original bottom border and reserved height so a restart can reuse the space. Keep secrets out of literals and rules. PromptLine saves no commands, matched lines, scripted prompts or functions. Mudlet’s own command history and logging settings still apply.
 
 For an upgrade, keep the previous archive, remove the package through Package Manager and install the new one. Settings survive removal. A previously enabled profile can resume docking. For a clean removal run `promptline reset` first, then uninstall. Unreadable or newer settings are preserved. User scripts live separately and must be disabled separately.
+
+## Official Mudlet resources
+
+- **Mudlet client** · [Website](https://www.mudlet.org/) · [Downloads and Public Test Builds](https://www.mudlet.org/download/) · [Source code on GitHub](https://github.com/Mudlet/Mudlet)
+- **Mudlet packages** · [Installation guide](https://wiki.mudlet.org/w/Manual:Mudlet_Packages) · [Package directory](https://packages.mudlet.org/packages) · [Package repository on GitHub](https://github.com/Mudlet/mudlet-package-repository)
+
+Thanks to the Mudlet team and to Morquin for the [command line placement API in Mudlet PR #13227](https://github.com/Mudlet/Mudlet/pull/13227). It lets PromptLine position the native editor while Mudlet handles typing, completion and history.
+
+The PromptLine alpha is available through [this repository’s releases](https://github.com/bogataj/Mudlet-PromptLine/releases). It has not been submitted to Mudlet’s package directory.
 
 [MIT licence](LICENSE) · [Credits](CREDITS.md) · [Building and testing](CONTRIBUTING.md) · [Security](SECURITY.md)
