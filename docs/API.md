@@ -1,23 +1,52 @@
 # PromptLine · Lua 5.1
 
-The alpha uses one table, `PromptLine`. Scripts run inside the profile and should live outside the installed package. The alias passes its tail to `PromptLine.command("status")`. Operations usually return `true` on acceptance or `nil, reason`. Check status after deferred rendering. Enabling is a separate player choice.
+Use `PromptLine.setPrompt` to change the prefix in standalone mode. If your UI manages the space around the editor, [hand off placement](#hand-off-placement) instead. Keep your script outside the installed package so it survives upgrades.
 
 ## Replace the display
 
+This profile script shows the last accepted game prompt in cyan. Until one arrives, it shows `Waiting >`. The player chooses when to enable the display with `promptline on`.
+
 ```lua
 local function configure()
-  PromptLine.setPrompt(function(snapshot)
-    local text = snapshot.text or "Waiting"
-    return "<cyan>" .. (PromptLine.escape(text) or "Ready") .. "<reset> >"
+  local p = PromptLine
+  if type(p) ~= "table" or type(p.status) ~= "function" or type(p.setPrompt) ~= "function" then return end
+  local status = p.status()
+  if not status.ready or status.placement == "host" then return end
+
+  p.setPrompt(function(snapshot)
+    return {full = {{text = snapshot.text or "Waiting >", fg = "cyan"}}}
   end)
 end
+
 registerNamedEventHandler("MyDisplay", "setup", "PromptLine.Ready", configure)
-if PromptLine and PromptLine.status().ready then configure() end
+configure()
 ```
 
-Use one provider. A callback receives a fresh table with `text` (last accepted plain prompt or nil), `connected` (boolean) and `source` (`script` or `host`). It never gets a command. Treat server data as untrusted. `escape(s)` doubles literal less-than signs for the colour formatter. Check the combined value against the 512-byte limit. Return promptly, with no layout or refresh calls. Exceptions and invalid values show `>` with one warning per failure episode. Update your own state, then call `PromptLine.refresh()`. Multiple requests in the same event turn share a redraw.
+### Load order
 
-For a TinyFugue-style workflow, map a fixed prefix to [literal.lua](../examples/literal.lua), time substitutions to [clock.lua](../examples/clock.lua), and status variables to [event.lua](../examples/event.lua). Raise `raiseEvent("MyGame.Health", 18)` from your own trigger to try the last one. The [party demo](../examples/party.lua) uses a single five-second timer. Scripts own their timers and registrations. No interpreter or importer is included.
+The handler covers a later install or reinstall. The direct call covers an existing installation. Use a unique owner name when adapting the example. Running the script again replaces its named handler. `status().ready` means the API is available. `status().active` tells you whether the editor is docked.
+
+### Rendering and updates
+
+The callback receives a fresh table with `text` (the last accepted plain prompt or nil), `connected` (boolean) and `source` (`script` or `host`). It never gets a command. The example treats server text literally. In a tagged string, use `PromptLine.escape(s)` to double literal less-than signs and check the combined value against the 512-byte limit.
+
+Return promptly, with no layout or refresh calls inside the callback. Exceptions and invalid values show `>` with one warning per failure episode. When a reading changes, update your own state and call `PromptLine.refresh()`. Several requests in the same event turn share a redraw. See [event.lua](../examples/event.lua) for a complete example that listens for `MyGame.Health` and skips unchanged readings.
+
+For a TinyFugue-style workflow, the [Lua examples](../README.md#use-a-lua-script) cover fixed prefixes, clock substitutions and status variables. PromptLine has no interpreter or script importer.
+
+## Switch or remove a script
+
+Only one standalone provider can supply the prompt. A later `setPrompt` replaces it. To retire an example, disable or remove its source script first. To stop its callbacks in the current session, run just the matching Lua below. Use your own registration names if you changed them.
+
+| Script | Cleanup in this session |
+| --- | --- |
+| Display above | `deleteNamedEventHandler("MyDisplay", "setup")` |
+| [Health](../examples/event.lua) | `deleteNamedEventHandler("ExampleHealth", "hp")`<br>`deleteNamedEventHandler("ExampleHealth", "ready")` |
+| [Clock](../examples/clock.lua) | `deleteNamedEventHandler("ExampleClock", "ready")` |
+| [Party](../examples/party.lua) | `deleteNamedTimer("ExampleParty", "update")` if the five-second timer is still pending |
+| [Fixed text](../examples/literal.lua) | No callbacks to remove. The text is saved. |
+
+If that example still supplies the standalone prompt, set a replacement or use `promptline game`. The command clears both the script provider and any saved literal, and keeps the match rule. `promptline off` only releases the dock. A UI should release its own [handle](#hand-off-placement) when it shuts down.
 
 ## Full and compact prompts
 
@@ -42,6 +71,8 @@ end)
 
 ## Operations
 
+Call these functions on `PromptLine`. For example, `PromptLine.command("status")` runs the same code as the `promptline status` alias. Changes usually return `true` on acceptance or `nil, reason`. Check status after deferred rendering.
+
 | Call | Effect |
 | --- | --- |
 | `enable()`, `disable()` | Acquire or release the native line. Remember the choice on success. |
@@ -49,6 +80,7 @@ end)
 | `setPrompt(string)` | Store a literal in the [colour format](../README.md#choose-a-prompt). |
 | `setPrompt(table)` | Take a snapshot of a structured prompt for this session. Later edits to the table have no effect. Pass it again to update. |
 | `setPrompt(function)` | Use a runtime provider. On reload the previous literal or game prompt applies until registration. |
+| `refresh()` | Queue a redraw of the active display. Hosted UIs should use their own `handle.refresh()`. |
 | `resetPrompt()` | Clear both overrides. The match rule stays in effect. |
 | `setMatch(rule)` | Preview a whole-line match, clearing the last sample on success. A rejected rule or failed registration preserves the active detector. Pass nil to restore marker detection. |
 | `setScrollback("keep")` | Retain all output. `"hide"` returns a refusal in this alpha. |
@@ -61,7 +93,12 @@ Events are `PromptLine.Ready` (before saved activation), `PromptLine.Enabled`, `
 
 ## Hand off placement
 
-See [host.lua](../examples/host.lua). On explicit handoff check availability and readiness, release the UI’s own placement and call `local handle, reason = PromptLine.attach(options)`. If unavailable or refused, keep a normal footer and the UI’s own layout. A handle belongs to one attachment. Drop it on Disabled. Never retake placement automatically after the user exits.
+The [UI example](../examples/host.lua) returns a function. Put the `attachInput` function in your UI’s layout script and omit the final `return attachInput` when pasting it there. Supply pixel offsets `ui.left`, `ui.right`, `ui.top` and bottom bar height `ui.bar`. Initialise `ui.inputHeight` to zero. Your `ui.layout()` reserves `ui.bar + ui.inputHeight` at the bottom. The fields `ui.caption` and `ui.packageName` are optional.
+
+1. Check for `PromptLine.attach` and `PromptLine.status().ready` when your UI loads and on `PromptLine.Ready`. Availability lets you offer the option to the player.
+2. When the player selects PromptLine, release the UI’s own placement and call `local handle, reason = attachInput(ui)`. This calls `PromptLine.attach(options)` with the options below. If unavailable or refused, keep a normal footer and the UI’s own layout.
+3. Keep the handle for this attachment. Call `handle.refresh()` when a sidebar or reading changes. Call `handle.detach()` when switching layouts or shutting down.
+4. On `PromptLine.Disabled` discard the handle. Leave placement released until the player requests it again.
 
 | Option | Contract |
 | --- | --- |

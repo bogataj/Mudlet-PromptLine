@@ -8,13 +8,30 @@ python tools/build.py test
 python tools/build.py check
 ```
 
-The local standard-library packer controls the ZIP entries, timestamps, metadata and script order directly. No Java tools are needed. `promptline.json` is the version and order authority. The tests execute the script extracted from the archive and the examples in a fake profile. Edit Lua in `src`. Use UTF-8 and LF. Keep the runtime independent, event-driven and free of command handling beyond the single package alias. The icon is checked in. Regenerate with `python assets/draw.py` using Pillow 11.3.0.
+The standard-library packer controls the ZIP entries, timestamps and metadata directly. Use UTF-8 and LF. The icon is checked in. Regenerate with `python assets/draw.py` using Pillow 11.3.0.
+
+## Find the right source file
+
+[promptline.json](promptline.json) sets the version and load order. The builder joins these files into one Lua chunk so they can share local helpers, runtime state (`state`) and saved choices (`prefs`). Only the `api` table becomes the global `PromptLine`.
+
+| File in load order | What belongs here |
+| --- | --- |
+| [core.lua](src/core.lua) | Capability checks, shared state and helpers that track handlers and timers |
+| [text.lua](src/text.lua) | Prompt detection, validation, colour formatting and protected calls to providers |
+| [settings.lua](src/settings.lua) | Schema validation, per-profile JSON storage and backup recovery |
+| [placement.lua](src/placement.lua) | Label measurement, editor geometry, redraws and release of owned space and styling |
+| [api.lua](src/api.lua) | Player operations, host handles, command routing and help |
+| [lifecycle.lua](src/lifecycle.lua) | Registration of the alias and events, startup, reconnection and unload |
+
+For a new command, implement the operation as an ordinary function and add its entry to `routes`. Keep the single alias thin. For display changes, follow `api.refresh()` through `impl.content()` to the layout code. Moving the editor can trigger another resize immediately. Keep the redraw guards and restore only the geometry, border and style that this instance still owns.
+
+[Runtime tests](tests/runtime.lua) exercise the Lua extracted from the built archive. [Example tests](tests/examples.lua) run the separate [profile scripts](examples) against that same runtime. Add a regression for the affected path, including cleanup. Use the client lab for behaviour that depends on Mudlet.
 
 ## Client lab
 
 On Windows x64 install Pillow 11.3.0 for the test runner. The stable test copies installed `Mudlet_64_/app-5.1.2`. Verify the [PTB snapshot hash](docs/VERIFICATION.md) and extract its ZIP payload under `.lab/ptb` so `lib/native/Mudlet PTB.exe` exists there. Use trusted binaries and an ordinary local folder. Never link the lab to a working client. Use a fresh lab when changing binaries.
 
-Run `python tools/verify.py --clients` to rebuild and test stable, restart, PTB, host integration, appearance, editing and trigger ordering in sequence. For one scenario use `python -X utf8 tests/lab.py editing` or substitute its name. Each scenario creates a new profile on a private desktop and stops its child process. The restart test opens its own saved profile twice. Test servers bind only to loopback. Keep the generated profiles, captures and binaries private. Run only one lab at a time.
+Run `python tools/verify.py --clients` to rebuild and test stable, restart, PTB, standalone scripts, host integration, appearance, editing and trigger ordering in sequence. For one scenario use `python -X utf8 tests/lab.py editing` or substitute its name. Each scenario creates a new profile on a private desktop and stops its child process. The restart test opens its own saved profile twice. Test servers bind only to loopback. Keep the generated profiles, captures and binaries private. Run only one lab at a time.
 
 Additional verification flags are optional and independent. Supply only trusted archives. Installing a package executes its Lua in the test client.
 
@@ -23,7 +40,7 @@ Additional verification flags are optional and independent. Supply only trusted 
 | `--compact` | Use keyboard messages to select Toolbox → Compact input line in the pinned English Windows PTB. The runner checks the selected row against the reviewed pixels at 100% scale before pressing Enter. On a different theme, language or scale, test this manually. |
 | `--upgrade PATH` | Upgrade from a previous PromptLine archive saved outside `dist`. |
 
-Run `python -X utf8 tests/lab.py host` to test the [public example](examples/host.lua) on its own. The lab installs it as a temporary XML package before and after PromptLine in separate profiles. No third-party UI or game data is needed. See the [verification report](docs/VERIFICATION.md) for the results.
+Run `python -X utf8 tests/lab.py scripts` for the four standalone examples in an offline profile. Run `python -X utf8 tests/lab.py host` for the [UI example](examples/host.lua). The lab installs it as a temporary XML package before and after PromptLine in separate profiles. See the [verification report](docs/VERIFICATION.md) for the results.
 
 ## Review and release
 

@@ -16,6 +16,12 @@ python tools/verify.py --clients --compact --upgrade .lab/PromptLine-0.1.2.mpack
 
 The runner executes `python tools/build.py build`, `test` and `check`, followed by isolated `python -X utf8 tests/lab.py` scenarios. The archived bytes remained unchanged throughout the run. A second build from a clean source export produced identical bytes. The local suite excludes GitHub Actions, remote lint and upstream validation. See the [package repository review](PACKAGING.md).
 
+## Profile scripts
+
+On 17 December 2026, `python tools/verify.py --clients` passed with the updated [examples](../README.md#use-a-lua-script) and the unchanged 0.1.3 archive. The Lua 5.1 suite ran 424 runtime checks and 22 example checks plus assertions. It covered a package reinstall, ignored duplicate and invalid health readings, and checked that a pending party update and a health event left a hosted display alone.
+
+Run `python -X utf8 tests/lab.py scripts` to repeat the [offline scenario](../tests/scripts.lua) on Windows x64 PTB `5.1.0-ptb-2026-12-15-ed4ada3`. The health script loaded before the package and showed 82% on activation. Reloading it after installation kept two named handlers and showed 18% in red after an event. The clock and literal examples displayed the time and `Ready`. Running the party demo twice left one timer. The label changed from 85% to 18% and the timer registration disappeared. Reset and uninstall restored the footer and original border. See [host integration](#host-integration) for the fifth example.
+
 ## Comparison with stock Mudlet
 
 On 17 December 2026, a separate comparison used four fresh profiles on Windows x64 PTB `5.1.0-ptb-2026-12-15-ed4ada3`. Each started with zero installed packages. A loopback server sent `HP 85/100 >`, `Choose a door?` and `HP 18/100 >`, each followed by Telnet Go Ahead. The harness typed `lo` after the first reading and finished `look` after the second.

@@ -4,9 +4,9 @@
 
 This repository exists solely to develop, document and distribute PromptLine. [bogataj](https://github.com/bogataj) maintains the package independently of the [Mudlet project](https://github.com/Mudlet/Mudlet).
 
-**[Download PromptLine 0.1.3 alpha](https://github.com/bogataj/Mudlet-PromptLine/releases/tag/v0.1.3)** · [Installation](#first-minute) · [Official Mudlet resources](#official-mudlet-resources)
+**[Download PromptLine 0.1.3 alpha](https://github.com/bogataj/Mudlet-PromptLine/releases/tag/v0.1.3)** · [Install and try it](#first-minute) · [Watch the demo](docs/demo.gif) · [Lua examples](#use-a-lua-script) · [UI integration](#use-promptline-from-a-ui) · [Troubleshooting](#compatibility-and-recovery)
 
-Use a [Mudlet Public Test Build](https://www.mudlet.org/download/) with native command line placement. Windows stable 5.1.2 lacks this API.
+Use a [Mudlet Public Test Build](https://www.mudlet.org/download/) with native command line placement. Windows stable 5.1.2 lacks this API. See [official Mudlet resources](#official-mudlet-resources).
 
 ## Why PromptLine?
 
@@ -18,21 +18,22 @@ With PromptLine, you can mirror a simple game prompt or choose a coloured prefix
 | --- | --- |
 | ![The normal Mudlet input and footer in a test profile](docs/before.png) | ![Party member two has 18 percent health. The editable command still reads lo.](docs/party.png) |
 
-In the [short demo](docs/demo.gif), a script changes a fictional party member’s health from 85% to 18% while the player types `look`. PromptLine redraws the prefix and the draft stays intact. For a live party display, your own script or UI supplies the values and requests a refresh when they change.
-
-The player finishes the command and gets the normal footer back after removing the package. PromptLine never sends a command and leaves every line of game output in scrollback.
-
-[Try the party example](examples/party.lua) · [Lua guide](docs/API.md) · [Test results](docs/VERIFICATION.md)
+In the [short demo](docs/demo.gif), a fictional party member’s health drops from 85% to 18% as the player types `look`. The draft stays intact. [Try it offline](#five-minute-exercise) or use your own script to supply live values. PromptLine never sends a command and keeps all game output in scrollback.
 
 ## First minute
 
 Download [PromptLine.mpackage](https://github.com/bogataj/Mudlet-PromptLine/releases/download/v0.1.3/PromptLine.mpackage) and compare its [SHA-256 checksum](https://github.com/bogataj/Mudlet-PromptLine/releases/download/v0.1.3/PromptLine.sha256) with the [test report](docs/VERIFICATION.md). To build from source, see [Contributing](CONTRIBUTING.md).
 
-1. Use a disposable profile in a compatible [Mudlet test build](https://www.mudlet.org/download/). Open **Package Manager**, choose **Install** and select `PromptLine.mpackage`. Leave any other input dock off.
-2. Type `promptline on`. Look for `>` at the left of the input.
-3. Try `promptline text <green>Ready<reset> >`. Type a few characters, then clear the draft. Type `promptline off` to restore the normal footer.
+You can try this offline. Start with a fresh test profile and leave any other input dock off.
 
-`promptline help` lists the commands. `promptline status` shows the display source, placement, style and detection state. **Toolbox → Compact input line** also releases the dock. For the floating Find bar use Ctrl+F on Windows or Linux, Cmd+F on macOS.
+1. In Mudlet’s **Package Manager**, choose **Install** and select `PromptLine.mpackage`. A new installation leaves the footer in place.
+2. Enter `promptline on`. Look for `>` at the left of the input.
+3. Enter `promptline text <green>Ready<reset> >`. Type a few characters after the green `Ready`. Clear the draft and the prefix stays in place.
+4. Enter `promptline game` to clear the saved text and return to the game prompt. Offline you’ll see `>`.
+
+**To stop**, enter `promptline off`. This restores the footer and keeps your prompt choices. **Toolbox → Compact input line** also releases the dock. Use `promptline on` to try another example.
+
+`promptline help` lists the commands. `promptline status` shows the display source, placement, style and detection state. For the floating Find bar use Ctrl+F on Windows or Linux, Cmd+F on macOS.
 
 ## Choose a prompt
 
@@ -40,7 +41,7 @@ Download [PromptLine.mpackage](https://github.com/bogataj/Mudlet-PromptLine/rele
 | --- | --- |
 | Show a simple marker | `promptline text >` |
 | Show coloured text | `promptline text <cyan>Scout<reset> >` |
-| Return to game text | `promptline game` |
+| Clear the current override and show game text | `promptline game` |
 | Recognise a line such as `Energy 42 >` | `promptline match ^Energy %d+ >$` |
 | Return to Telnet prompt markers | `promptline match clear` |
 | Try a dark input theme | `promptline style custom` |
@@ -54,6 +55,23 @@ Download [PromptLine.mpackage](https://github.com/bogataj/Mudlet-PromptLine/rele
 
 **Colours** apply to personal prompts. Use `<green>`, `<red>`, `<blue>`, `<cyan>`, `<white>`, `<yellow>`, `<orange>`, `<purple>` or `<#RRGGBB>`. Use `<reset>` to end a colour and `<<` for a literal less-than sign. Keep the entire value on one line within 512 UTF-8 bytes.
 
+## Use a Lua script
+
+Pick **one** example. With `promptline on`, paste it into a new script in Mudlet’s script editor, outside the PromptLine package. Save the script to run it. The examples are separate from the download.
+
+| Example | What to expect | When it runs |
+| --- | --- | --- |
+| [Fixed text](examples/literal.lua) | A green `Ready` | Run once, then remove the script. PromptLine saves the text. |
+| [Local clock](examples/clock.lua) | The time in hours and minutes | Keep the script enabled. It samples the clock on redraw, with no background timer. |
+| [Health event](examples/event.lua) | Starts at `HP 100%` and turns red at 30% or below | Keep the script enabled. Run `raiseEvent("MyGame.Health", 18)` in Lua to try an update. |
+| [Party demo](examples/party.lua) | Four fictional readings, or just member two in a narrow window | Run once per demonstration. Running it again restarts the five-second timer. |
+
+The clock and health scripts register themselves again when PromptLine loads. See [how to switch or remove a script](docs/API.md#switch-or-remove-a-script) and [how to supply full and compact prompts](docs/API.md#full-and-compact-prompts).
+
+### Five-minute exercise
+
+Run [party.lua](examples/party.lua) as above. Start typing `lo` immediately. After five seconds, member two changes from 85% to 18% and turns red. Finish `look`. With a local test server, submit and recall it with Up. Offline, clear the draft. Remove the example script, then enter `promptline game` and `promptline off`.
+
 ## Use PromptLine from a UI
 
 The [host example](examples/host.lua) lets a UI choose the available space and prompt content. PromptLine places the real editor and reports how tall it grows as the player types. No game or UI package is required for standalone use.
@@ -65,12 +83,6 @@ The [host example](examples/host.lua) lets a UI choose the available space and p
 Scripts can [provide full and compact versions](docs/API.md#full-and-compact-prompts). PromptLine measures them and keeps room to type. A UI can also [hide just the prefix](docs/API.md#hand-off-placement) while the editor stays docked. The screenshots use a test UI with fictional data.
 
 If your UI supports PromptLine, use its own layout controls to hand over the input. If you already enabled standalone mode, type `promptline off` first. The host can listen for `PromptLine.Ready` and check `PromptLine.status().ready` to support either installation order. See the [host API](docs/API.md#hand-off-placement) for the full contract.
-
-## Five-minute exercise
-
-In a disposable profile, enable PromptLine. Run [party.lua](examples/party.lua) once from Mudlet’s script editor. Start typing `lo` immediately. After five seconds, member two changes from 85% to 18% and turns red. Finish `look`. With a local test server, submit and recall it with Up. Offline, clear the draft. Switch to `promptline game` and then `promptline off`. Remove the example script afterwards.
-
-[Report an issue](https://github.com/bogataj/Mudlet-PromptLine/issues/new/choose) with the build, platform, expected behaviour and a synthetic example. Never post real game logs, passwords or profiles. Follow the [security guidance](SECURITY.md) for sensitive issues.
 
 ## Compatibility and recovery
 
@@ -84,6 +96,8 @@ In a disposable profile, enable PromptLine. Run [party.lua](examples/party.lua) 
 - **Only `>` appears** while waiting for a match, when a script fails or when a prefix would crowd out typing. Check status and widen the window. Very narrow layouts release the dock. Type `promptline on` to retry.
 - **Missing function** means this client cannot provide the requested feature. Use the tested PTB or leave the package off.
 - **Settings warning** means changes may be temporary. Preserve the file and check write permissions and version before trying again.
+
+[Report an issue](https://github.com/bogataj/Mudlet-PromptLine/issues/new/choose) with the build, platform, expected behaviour and a synthetic example. Never post real game logs, passwords or profiles. Follow the [security guidance](SECURITY.md) for sensitive issues.
 
 ## Privacy, updates and removal
 

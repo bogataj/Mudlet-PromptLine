@@ -184,7 +184,7 @@ def main():
         lua.check(read("tests/examples.lua"), "examples", True)
         client = read("tests/client.lua")
         lua.check(client, "client")
-        for scenario in ("host", "editing", "ordering", "upgrade", "appearance", "compact"):
+        for scenario in ("host", "scripts", "editing", "ordering", "upgrade", "appearance", "compact"):
             lua.check(client.replace("-- @SCENARIO@", read(f"tests/{scenario}.lua")), scenario)
     lua.close()
     print(job, "OK", OUTPUT.name, len(blob), digest)

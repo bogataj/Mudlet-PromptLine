@@ -31,7 +31,7 @@ def main():
         run("tools/build.py", job)
     tested = PACKAGE.read_bytes()
     if args.clients:
-        for mode in ("stable", "restart", "ptb", "host", "appearance", "editing", "ordering"):
+        for mode in ("stable", "restart", "ptb", "scripts", "host", "appearance", "editing", "ordering"):
             run("tests/lab.py", mode)
     if args.compact:
         run("tests/lab.py", "compact")

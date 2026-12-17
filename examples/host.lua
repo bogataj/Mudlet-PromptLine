@@ -1,8 +1,8 @@
--- Example adapter for a UI that already reserves its own status bar.
--- The UI invokes the returned function on explicit handoff and keeps the handle.
-return function(ui)
+-- Put this function in the UI that already manages the bottom status bar.
+-- Call attachInput(ui) on explicit handoff and keep the returned handle.
+local function attachInput(ui)
   local p = PromptLine
-  if type(p)~="table" or type(p.attach)~="function" or type(p.status)~="function" or not p.status().ready then
+  if type(p) ~= "table" or type(p.attach) ~= "function" or type(p.status) ~= "function" or not p.status().ready then
     return nil, "Keep the normal footer."
   end
   return p.attach({
@@ -18,9 +18,11 @@ return function(ui)
     prompt = function()
       -- A caption can include tag-like text. Sections always display it literally.
       return {
-        full = {{text=ui.caption or "Team", fg="cyan"}, " >"},
-        compact = "<cyan>T<reset> >"
+        full = {{text = ui.caption or "Team", fg = "cyan"}, " >"},
+        compact = "<cyan>T<reset> >",
       }
-    end
+    end,
   })
 end
+
+return attachInput

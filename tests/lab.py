@@ -16,8 +16,8 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / ".lab"
-SCENARIOS = ("appearance","compact","host","editing","ordering","upgrade")
-OFFLINE = ("appearance","compact","restart","upgrade")
+SCENARIOS = ("appearance","compact","host","editing","ordering","scripts","upgrade")
+OFFLINE = ("appearance","compact","restart","scripts","upgrade")
 u = c.WinDLL("user32", use_last_error=True)
 u.CreateDesktopW.argtypes = [w.LPCWSTR,w.LPCWSTR,c.c_void_p,w.DWORD,w.DWORD,c.c_void_p]
 u.CreateDesktopW.restype = w.HANDLE
@@ -119,6 +119,9 @@ def serve(sock, received, peer):
 def profile(lab,port,mode):
     script=(ROOT/"tests/client.lua").read_text(encoding="utf-8")
     test="host" if mode.startswith("host-") else mode
+    if test=="scripts":
+        for name in ("clock.lua","event.lua","literal.lua","party.lua"):
+            shutil.copyfile(ROOT/"examples"/name,lab/name)
     if test in SCENARIOS:
         scenario=(ROOT/"tests"/(test+".lua")).read_text(encoding="utf-8")
         script=script.replace("-- @SCENARIO@",scenario)
@@ -150,7 +153,7 @@ class Process(c.Structure):
 
 def run(mode=None,previous=None):
     if mode not in ("ptb","stable","restart",*SCENARIOS) or not __debug__:
-        raise SystemExit("Use python tests/lab.py stable|ptb|restart|appearance|compact|editing|ordering|host|upgrade without -O")
+        raise SystemExit("Use python tests/lab.py stable|ptb|restart|"+"|".join(SCENARIOS)+" without -O")
     if bool(previous) != (mode=="upgrade"):
         raise SystemExit("Only upgrade takes a second argument, the previous trusted PromptLine archive.")
     LAB.mkdir(exist_ok=True)
