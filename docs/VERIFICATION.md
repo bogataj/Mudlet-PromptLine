@@ -16,6 +16,21 @@ python tools/verify.py --clients --compact --upgrade .lab/PromptLine-0.1.2.mpack
 
 The runner executes `python tools/build.py build`, `test` and `check`, followed by isolated `python -X utf8 tests/lab.py` scenarios. The archived bytes remained unchanged throughout the run. A second build from a clean source export produced identical bytes. The local suite excludes GitHub Actions, remote lint and upstream validation. See the [package repository review](PACKAGING.md).
 
+## Comparison with stock Mudlet
+
+On 17 December 2026, a separate comparison used four fresh profiles on Windows x64 PTB `5.1.0-ptb-2026-12-15-ed4ada3`. Each started with zero installed packages. A loopback server sent `HP 85/100 >`, `Choose a door?` and `HP 18/100 >`, each followed by Telnet Go Ahead. The harness typed `lo` after the first reading and finished `look` after the second.
+
+| Setup | What happened while typing |
+| --- | --- |
+| Default input | The readings stayed in the console. No prefix appeared beside the draft. |
+| [Mudlet placeholder](https://github.com/Mudlet/Mudlet/pull/13250) set to `HP 85/100 >` | The hint disappeared when typing began. |
+| Stock Lua with [`Geyser.MainCommandLine`](https://wiki.mudlet.org/w/Area_51#Geyser.MainCommandLine.2C_PR_.2313227_merged), `Geyser.Label` and `tempPromptTrigger` | A short script matched the HP format and updated a coloured label in a fixed 170 px space beside `lo`. |
+| [Published 0.1.3 archive](https://github.com/bogataj/Mudlet-PromptLine/releases/tag/v0.1.3) with `promptline on` | PromptLine mirrored both readings in plain text beside `lo` and measured the prefix at 140 px in this profile. |
+
+Both inline displays kept the first reading through the question. All four profiles retained the console lines, sent exactly `look\r\n` once and recalled `look` with Up. The harness used Windows key messages. Physical keyboard checks remain open.
+
+The Lua example reproduced the live inline display using Mudlet alone. PromptLine packages that behaviour with player commands, per-profile preferences, automatic sizing and [layout controls for other UIs](#host-integration).
+
 ## Archive and standalone results
 
 - **Archive** passed Lua 5.1 compilation of all components and the extracted script, metadata, icon, XML order, file allowlist, content checks, rebuild comparison and checksum verification. Five invalid metadata fixtures were rejected.

@@ -8,11 +8,19 @@ This repository exists solely to develop, document and distribute PromptLine. [b
 
 Use a [Mudlet Public Test Build](https://www.mudlet.org/download/) with native command line placement. Windows stable 5.1.2 lacks this API.
 
+## Why PromptLine?
+
+Mudlet already lets Lua scripts place a label beside the native command line. We [tested this with Lua and Geyser alone](docs/VERIFICATION.md#comparison-with-stock-mudlet). Mudlet handles editing, history and completion.
+
+With PromptLine, you can mirror a simple game prompt or choose a coloured prefix [without writing Lua](#first-minute). PromptLine remembers your preferences, measures the prefix and leaves room to type. Scripts and UIs can [supply full and compact versions](docs/API.md#full-and-compact-prompts) and let PromptLine switch between them as the available space changes.
+
 | Before | While typing |
 | --- | --- |
 | ![The normal Mudlet input and footer in a test profile](docs/before.png) | ![Party member two has 18 percent health. The editable command still reads lo.](docs/party.png) |
 
-In the [short demo](docs/demo.gif), a party member’s health drops from 85% to 18% while the player types `look`. The numbers change and the draft stays intact. The player finishes the command and gets the normal footer back after removal. All values are fictional. PromptLine never sends a command and leaves every line of game output in scrollback.
+In the [short demo](docs/demo.gif), a script changes a fictional party member’s health from 85% to 18% while the player types `look`. PromptLine redraws the prefix and the draft stays intact. For a live party display, your own script or UI supplies the values and requests a refresh when they change.
+
+The player finishes the command and gets the normal footer back after removing the package. PromptLine never sends a command and leaves every line of game output in scrollback.
 
 [Try the party example](examples/party.lua) · [Lua guide](docs/API.md) · [Test results](docs/VERIFICATION.md)
 
